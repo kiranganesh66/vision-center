@@ -1,6 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { usePatients } from "../store/patientStore";
-// import { FixedSizeList as List } from 'react-window'
 import useDebounce from "../utils/useDebounce";
 import PrescriptionModal from "../views/PrescriptionModal";
 
@@ -11,8 +10,7 @@ export default function DoctorPanel() {
   const deb = useDebounce(query, 300);
   const [selected, setSelected] = useState(null);
   const [showPrescription, setShowPrescription] = useState(false);
-  console.log(state.patients, "object ,dksks");
-  // load patients for this doctor
+
   const patientsForDoctor = useMemo(() => {
     return state.patients
       .filter((p) => p.doctorId === doctorId && p.status === "pending")
@@ -27,8 +25,18 @@ export default function DoctorPanel() {
     setSelected(pt);
   }
 
+   useEffect(() => {
+    if (!selected) return;
+    const refreshed = state.patients.find((p) => p.id === selected.id);
+    if (!refreshed) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSelected(null);
+    } else {
+      setSelected(refreshed);
+    }
+  }, [state.patients]);
+
   function onPrintPrescription(meds) {
-    // save medicines and printed flag
     if (!selected) return;
     dispatch({
       type: "UPDATE_PATIENT",
@@ -38,17 +46,15 @@ export default function DoctorPanel() {
     setShowPrescription(false);
   }
 
-  function markDone(pt) {
-    // require printed and medicines
+  const markDone = (pt) => {
     if (!(pt.printed && pt.medicines && pt.medicines.length > 0)) {
       alert("You must select medicines and print prescription first");
       return;
     }
     dispatch({ type: "REMOVE_PATIENT", payload: { id: pt.id } });
     setSelected(null);
-  }
+  };
 
-  // console.log(patientsForDoctor,"patientsForDoctor")
   return (
     <div className="max-w-5xl mx-auto bg-white rounded shadow p-6">
       <div className="flex justify-between items-center mb-4">
@@ -146,13 +152,16 @@ export default function DoctorPanel() {
                 <label className="block text-sm font-medium">Action</label>
                 <select
                   className="mt-1 input"
+                  value=""
                   onChange={(e) => {
                     const v = e.target.value;
-                    if (v === "Medicine Prescription")
-                      setShowPrescription(true);
-                    else if (v === "Video Call") alert("Video call simulated");
+                    if (v === "Medicine Prescription"){
+                      setShowPrescription(true)}
+                    else if  (v === "Video Call") {alert("Video call simulated")}
                     else if (v === "Refer to Hospital")
-                      alert("Refer to Hospital simulated");
+                     { alert("Refer to Hospital simulated")}
+                        e.target.value = "";
+
                   }}
                 >
                   <option>Select Action</option>
@@ -167,16 +176,16 @@ export default function DoctorPanel() {
                   onClick={() => markDone(selected)}
                   className={`px-4 py-2  ${
                     selected.medicines.length > 0
-                      ? "bg-green-200"
+                      ? "bg-green-400"
                       : "bg-green-600"
                   }  text-white rounded`}
-                  disabled={
-                    !(
-                      selected.printed &&
-                      selected.medicines &&
-                      selected.medicines.length > 0
-                    )
-                  }
+                  // disabled={
+                  //   !(
+                  //     selected.printed &&
+                  //     selected.medicines &&
+                  //     selected.medicines.length > 0
+                  //   )
+                  // }  
                 >
                   Mark as Done
                 </button>
@@ -193,7 +202,7 @@ export default function DoctorPanel() {
           onSelectMedicines={(meds) => {
             dispatch({
               type: "UPDATE_PATIENT",
-              payload: { id: selected.id, medicines: meds, printed: false },
+              payload: { id: selected.id, medicines: meds, printed: false  },
             });
             alert("Medicines saved");
           }}

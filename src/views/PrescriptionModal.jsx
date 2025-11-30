@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function PrescriptionModal({
   selectedPatient,
@@ -8,6 +8,15 @@ export default function PrescriptionModal({
   printed,
 }) {
   const [selectedMeds, setSelectedMeds] = useState([]);
+  
+  useEffect(() => {
+    if (selectedPatient?.medicines && selectedPatient.medicines.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSelectedMeds(selectedPatient.medicines);
+    } else {
+      setSelectedMeds([]);
+    }
+  }, [selectedPatient]);
 
   // Mock medicines list
   const medicines = [
@@ -33,6 +42,7 @@ export default function PrescriptionModal({
       return;
     }
     onSelectMedicines(selectedMeds)
+    // onClose()
     // if(selectedMeds.length > 1){
     // };
   };

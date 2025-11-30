@@ -54,7 +54,6 @@ export default function VisionPanel() {
                   </span>
                 </div>
               </div>
-              {/* DELETE BUTTON */}
               <button
                 onClick={() =>
                   dispatch({
